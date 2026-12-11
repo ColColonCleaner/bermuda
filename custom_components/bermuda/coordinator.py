@@ -50,6 +50,7 @@ from homeassistant.helpers.device_registry import (
     EventDeviceRegistryUpdatedData,
 )
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util.dt import get_age, now
 
@@ -280,7 +281,11 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator):
         # self.updaters: dict[str, BermudaPBDUCoordinator] = {}
 
         # Register the dump_devices service
-        hass.services.async_register(
+        # dump_devices returns each device's details, IRKs included, so a call from a user needs
+        # an admin. A call with no user, such as one from an automation, still runs: core's
+        # _async_admin_handler checks only a call that carries a user ID.
+        async_register_admin_service(
+            hass,
             DOMAIN,
             "dump_devices",
             self.service_dump_devices,

@@ -60,6 +60,20 @@ if TYPE_CHECKING:
     from .coordinator import BermudaDataUpdateCoordinator
 
 
+def _belongs_only_to(device, entry_id: str) -> bool:
+    """
+    Return True when a device registry entry belongs to the given config entry and to no other.
+
+    A core before 2026.8 lets a device belong to several config entries, through the set
+    `config_entries`, so a device that Bermuda shares with ESPHome is no device of Bermuda's
+    alone. A newer core gives each device one `config_entry_id`.
+    """
+    entries = set(getattr(device, "config_entries", None) or ())
+    if not entries and getattr(device, "config_entry_id", None):
+        entries = {device.config_entry_id}
+    return entries == {entry_id}
+
+
 class BermudaDevice:
     """
     This class is to represent a single bluetooth "device" tracked by Bermuda.
@@ -345,6 +359,14 @@ class BermudaDevice:
             devreg_devices = dev_reg.async_get_devices(connections=connlist)
         else:
             devreg_devices = dev_reg.devices.get_entries(None, connections=connlist)
+        # Bermuda's own per-scanner device (since #798) carries the scanner's own `mac` and
+        # `bluetooth` connections and no area. Where a device belongs to one config entry, it is a
+        # device of its own, and the loop below lets the last match win each slot. So in some
+        # registry orders it took a slot from the ESPHome or Bluetooth device, whose area the
+        # user set, and the scanner lost its area (issue #914). A device that belongs to
+        # Bermuda's entry alone now comes first, so any other match wins each slot over it.
+        own_entry = self._coordinator.config_entry.entry_id
+        devreg_devices = sorted(devreg_devices, key=lambda device: not _belongs_only_to(device, own_entry))
         devreg_count = 0  # can't len() an iterable.
         devreg_stringlist = ""  # for debug logging
         for devreg_device in devreg_devices:

@@ -4,6 +4,13 @@
 
 # Bermuda BLE Trilateration
 
+> [!NOTE]
+> This fork is agittins/bermuda `main` at commit `cc780eaf`, with three changes. A scanner's
+> area no longer depends on the device registry's order: Bermuda's own per-scanner device loses
+> each slot to any other match (issue #914). The action `bermuda.dump_devices` needs an admin
+> when a user calls it, and an automation can still call it. The fork holds no release, release
+> drafter or labeler workflow. The rest of this README describes the upstream project.
+
 - Track bluetooth devices by Area (Room) in [Home Assistant](https://home-assistant.io/), using [ESPHome](https://esphome.io/) [Bluetooth Proxies](https://esphome.io/components/bluetooth_proxy.html) and Shelly Gen2 or later devices.
 
 - (eventually) Triangulate device positions! Like, on a map. Maybe.
