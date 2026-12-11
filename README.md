@@ -9,7 +9,9 @@
 > area no longer depends on the device registry's order: Bermuda's own per-scanner device loses
 > each slot to any other match (issue #914). The action `bermuda.dump_devices` needs an admin
 > when a user calls it, and an automation can still call it. The fork holds no release, release
-> drafter or labeler workflow. The rest of this README describes the upstream project.
+> drafter or labeler workflow, and so no release zip: its `hacs.json` has no `zip_release`, and the
+> Marketplace installs the integration's files from `main`. The rest of this README describes the
+> upstream project.
 
 - Track bluetooth devices by Area (Room) in [Home Assistant](https://home-assistant.io/), using [ESPHome](https://esphome.io/) [Bluetooth Proxies](https://esphome.io/components/bluetooth_proxy.html) and Shelly Gen2 or later devices.
 
